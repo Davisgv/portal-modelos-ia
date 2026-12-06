@@ -519,6 +519,7 @@ function formatearRecomendacionHTML(estilo, recomendacion) {
   const estiloLimpio = escaparHTML(estilo);
   const textoFormateado = escaparHTML(recomendacion)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^*\n]+?)\*/g, "<em>$1</em>")
     .replace(/\n/g, "<br>");
 
   return `<strong>Tu estilo: ${estiloLimpio}</strong><br><br><div class="resultado-recomendacion">${textoFormateado}</div>`;
