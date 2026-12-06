@@ -232,6 +232,11 @@
     color: var(--azul-oscuro);
   }
 
+  .resultado-recomendacion {
+    font-weight: normal;
+    font-size: 19px;
+  }
+
   .resultado:empty {
     display: none;
   }
@@ -501,6 +506,24 @@ const SERVIDOR = "https://sneezing-trustless-engross.ngrok-free.dev";
 const ENCABEZADO_NGROK = { "ngrok-skip-browser-warning": "true" };
 let ultimoNivel = null;
 
+function escaparHTML(texto) {
+  return String(texto)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatearRecomendacionHTML(estilo, recomendacion) {
+  const estiloLimpio = escaparHTML(estilo);
+  const textoFormateado = escaparHTML(recomendacion)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\n/g, "<br>");
+
+  return `<strong>Tu estilo: ${estiloLimpio}</strong><br><br><div class="resultado-recomendacion">${textoFormateado}</div>`;
+}
+
 function mostrarPanel(nombre) {
   document.getElementById("panel-perros").classList.add("oculto");
   document.getElementById("panel-estudiante").classList.add("oculto");
@@ -668,12 +691,13 @@ async function pedirRecomendacion() {
     }
 
     const datos = await respuesta.json();
-    cajaResultado.style.whiteSpace = "pre-line";
-    cajaResultado.textContent = "Tu estilo: " + datos.estilo + "\n\n" + datos.recomendacion;
+    cajaResultado.style.whiteSpace = "normal";
+    cajaResultado.innerHTML = formatearRecomendacionHTML(datos.estilo, datos.recomendacion);
 
     document.getElementById("texto-prompt").textContent = datos.prompt;
     document.getElementById("detalle-prompt").classList.remove("oculto");
   } catch (error) {
+    cajaResultado.style.whiteSpace = "pre-line";
     if (error.message === "HTTP 404") {
       cajaResultado.textContent = "El servidor no tiene la ruta /api/recomendacion. En Colab: Entorno de ejecución -> Reiniciar sesión y ejecuta todas las celdas en orden.";
     } else if (error.message.startsWith("HTTP")) {
